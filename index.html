@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Practice Simulator</title>
+    <link rel="stylesheet" href="int.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<body data-theme="light">
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Loading Interview Simulator...</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <div class="header-left">
+                <h1>
+                    <i class="fas fa-microphone-alt"></i>
+                    Interview Practice Simulator
+                </h1>
+                <p>Master your interview skills with AI-powered practice sessions</p>
+            </div>
+            <div class="header-actions">
+                <button id="themeToggle" class="btn btn-icon" title="Toggle Theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button id="helpBtn" class="btn btn-outline" title="Help & Tips">
+                    <i class="fas fa-question-circle"></i>
+                    Help
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <!-- Navigation -->
+            <nav class="nav-section">
+                <h3><i class="fas fa-compass"></i> Navigation</h3>
+                <ul class="nav-list">
+                    <li><a href="#" class="nav-link active" data-section="practice"><i class="fas fa-play"></i> Practice Session</a></li>
+                    <li><a href="#" class="nav-link" data-section="questions"><i class="fas fa-list"></i> Question Bank</a></li>
+                    <li><a href="#" class="nav-link" data-section="history"><i class="fas fa-history"></i> Answer History</a></li>
+                    <li><a href="#" class="nav-link" data-section="ats"><i class="fas fa-file-alt"></i> ATS Resume Check</a></li>
+                    <li><a href="#" class="nav-link" data-section="analytics"><i class="fas fa-chart-bar"></i> Performance Analytics</a></li>
+                </ul>
+            </nav>
+
+            <!-- Quick Stats -->
+            <div class="stats-section">
+                <h3><i class="fas fa-trophy"></i> Your Progress</h3>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-question-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <span class="stat-number" id="totalQuestions">0</span>
+                        <span class="stat-label">Questions Practiced</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <span class="stat-number" id="totalTime">0m</span>
+                        <span class="stat-label">Practice Time</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-content">
+                        <span class="stat-number" id="averageScore">0%</span>
+                        <span class="stat-label">Avg Performance</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Practice Settings -->
+            <div class="settings-section">
+                <h3><i class="fas fa-cog"></i> Practice Settings</h3>
+                <div class="setting-item">
+                    <label for="categoryFilter">Question Category</label>
+                    <select id="categoryFilter" class="select-input">
+                        <option value="">All Categories</option>
+                        <option value="behavioral">Behavioral</option>
+                        <option value="technical">Technical</option>
+                        <option value="situational">Situational</option>
+                        <option value="leadership">Leadership</option>
+                        <option value="general">General</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label for="difficultyFilter">Difficulty Level</label>
+                    <select id="difficultyFilter" class="select-input">
+                        <option value="">All Levels</option>
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label for="thinkingTime">Thinking Time (seconds)</label>
+                    <input type="range" id="thinkingTime" class="range-input" min="10" max="60" value="30">
+                    <span class="range-value">30s</span>
+                </div>
+                <div class="setting-item">
+                    <label for="responseTime">Response Time (minutes)</label>
+                    <input type="range" id="responseTime" class="range-input" min="1" max="10" value="3">
+                    <span class="range-value">3m</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Practice Session Section -->
+            <section id="practiceSection" class="content-section active">
+                <div class="practice-container">
+                    <!-- Question Display -->
+                    <div class="question-card">
+                        <div class="question-header">
+                            <div class="question-meta">
+                                <span class="question-category" id="currentCategory">Behavioral</span>
+                                <span class="question-difficulty" id="currentDifficulty">Intermediate</span>
+                                <span class="question-number" id="questionNumber">Question 1 of 50</span>
+                            </div>
+                            <div class="question-actions">
+                                <button id="skipQuestion" class="btn btn-outline">
+                                    <i class="fas fa-forward"></i> Skip
+                                </button>
+                                <button id="favoriteQuestion" class="btn btn-icon">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="question-content">
+                            <h2 id="currentQuestion">Click "Start Practice" to begin your interview simulation</h2>
+                            <div class="question-tips" id="questionTips">
+                                <h4><i class="fas fa-lightbulb"></i> Tips for this question:</h4>
+                                <ul id="tipsList">
+                                    <li>Click the start button when you're ready to begin</li>
+                                    <li>Practice regularly to improve your skills</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timer and Controls -->
+                    <div class="practice-controls">
+                        <div class="timer-section">
+                            <div class="timer-display">
+                                <div class="timer-circle">
+                                    <svg class="timer-svg" viewBox="0 0 100 100">
+                                        <circle cx="50" cy="50" r="45" class="timer-background"></circle>
+                                        <circle cx="50" cy="50" r="45" class="timer-progress" id="timerProgress"></circle>
+                                    </svg>
+                                    <div class="timer-text">
+                                        <span id="timerDisplay">00:30</span>
+                                        <span id="timerLabel">Thinking</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="phase-indicator">
+                                <div class="phase-step active" data-phase="thinking">
+                                    <i class="fas fa-brain"></i>
+                                    <span>Think</span>
+                                </div>
+                                <div class="phase-step" data-phase="responding">
+                                    <i class="fas fa-microphone"></i>
+                                    <span>Respond</span>
+                                </div>
+                                <div class="phase-step" data-phase="review">
+                                    <i class="fas fa-eye"></i>
+                                    <span>Review</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="control-buttons">
+                            <button id="startPractice" class="btn btn-primary gradient-btn">
+                                <i class="fas fa-play"></i>
+                                Start Practice
+                            </button>
+                            <button id="pausePractice" class="btn btn-outline" style="display: none;">
+                                <i class="fas fa-pause"></i>
+                                Pause
+                            </button>
+                            <button id="endPractice" class="btn btn-outline" style="display: none;">
+                                <i class="fas fa-stop"></i>
+                                End Session
+                            </button>
+                            <button id="nextQuestion" class="btn btn-secondary" style="display: none;">
+                                <i class="fas fa-arrow-right"></i>
+                                Next Question
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Response Section -->
+                    <div class="response-section" id="responseSection" style="display: none;">
+                        <div class="response-tabs">
+                            <button class="tab-btn active" data-tab="text">
+                                <i class="fas fa-keyboard"></i>
+                                Text Response
+                            </button>
+                            <button class="tab-btn" data-tab="audio">
+                                <i class="fas fa-microphone"></i>
+                                Audio Response
+                            </button>
+                        </div>
+
+                        <div class="tab-content active" id="textTab">
+                            <textarea id="textResponse" class="response-textarea" placeholder="Type your answer here..."></textarea>
+                            <div class="response-tools">
+                                <span class="word-count">Words: <span id="wordCount">0</span></span>
+                                <button id="clearText" class="btn btn-outline btn-sm">
+                                    <i class="fas fa-trash"></i>
+                                    Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="audioTab">
+                            <div class="audio-recorder">
+                                <div class="audio-controls">
+                                    <button id="startRecording" class="btn btn-danger">
+                                        <i class="fas fa-microphone"></i>
+                                        Start Recording
+                                    </button>
+                                    <button id="stopRecording" class="btn btn-outline" style="display: none;">
+                                        <i class="fas fa-stop"></i>
+                                        Stop Recording
+                                    </button>
+                                    <button id="playRecording" class="btn btn-outline" style="display: none;">
+                                        <i class="fas fa-play"></i>
+                                        Play
+                                    </button>
+                                </div>
+                                <div class="audio-visualization" id="audioVisualization">
+                                    <div class="audio-wave">
+                                        <span></span><span></span><span></span><span></span><span></span>
+                                    </div>
+                                </div>
+                                <audio id="audioPlayback" controls style="display: none;"></audio>
+                            </div>
+                        </div>
+
+                        <div class="response-actions">
+                            <button id="saveResponse" class="btn btn-primary">
+                                <i class="fas fa-save"></i>
+                                Save Answer
+                            </button>
+                            <button id="submitForReview" class="btn btn-secondary">
+                                <i class="fas fa-check"></i>
+                                Submit for Review
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Question Bank Section -->
+            <section id="questionsSection" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-list"></i> Question Bank</h2>
+                    <div class="section-actions">
+                        <button id="addQuestion" class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            Add Custom Question
+                        </button>
+                        <button id="importQuestions" class="btn btn-outline">
+                            <i class="fas fa-upload"></i>
+                            Import Questions
+                        </button>
+                    </div>
+                </div>
+
+                <div class="questions-filters">
+                    <input type="text" id="questionSearch" class="search-input" placeholder="Search questions...">
+                    <select id="bankCategoryFilter" class="select-input">
+                        <option value="">All Categories</option>
+                        <option value="behavioral">Behavioral</option>
+                        <option value="technical">Technical</option>
+                        <option value="situational">Situational</option>
+                        <option value="leadership">Leadership</option>
+                        <option value="general">General</option>
+                    </select>
+                    <select id="bankDifficultyFilter" class="select-input">
+                        <option value="">All Difficulties</option>
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+
+                <div class="questions-grid" id="questionsGrid">
+                    <!-- Questions will be populated dynamically -->
+                </div>
+            </section>
+
+            <!-- Answer History Section -->
+            <section id="historySection" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-history"></i> Answer History</h2>
+                    <div class="section-actions">
+                        <button id="exportHistory" class="btn btn-outline">
+                            <i class="fas fa-download"></i>
+                            Export History
+                        </button>
+                        <button id="clearHistory" class="btn btn-danger">
+                            <i class="fas fa-trash"></i>
+                            Clear All
+                        </button>
+                    </div>
+                </div>
+
+                <div class="history-filters">
+                    <input type="date" id="dateFrom" class="date-input">
+                    <input type="date" id="dateTo" class="date-input">
+                    <select id="historyCategoryFilter" class="select-input">
+                        <option value="">All Categories</option>
+                        <option value="behavioral">Behavioral</option>
+                        <option value="technical">Technical</option>
+                        <option value="situational">Situational</option>
+                        <option value="leadership">Leadership</option>
+                        <option value="general">General</option>
+                    </select>
+                </div>
+
+                <div class="history-list" id="historyList">
+                    <!-- History items will be populated dynamically -->
+                </div>
+            </section>
+
+            <!-- ATS Resume Section -->
+            <section id="atsSection" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-file-alt"></i> ATS Resume Analysis</h2>
+                    <p>Upload your resume to get AI-powered suggestions for interview preparation</p>
+                </div>
+
+                <div class="ats-container">
+                    <div class="resume-upload">
+                        <div class="upload-area" id="resumeUpload">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h3>Upload Your Resume</h3>
+                            <p>Drag & drop your resume here or click to browse</p>
+                            <p class="upload-note">Supports PDF, DOC, DOCX files</p>
+                            <input type="file" id="resumeFile" accept=".pdf,.doc,.docx" hidden>
+                        </div>
+                    </div>
+
+                    <div class="ats-analysis" id="atsAnalysis" style="display: none;">
+                        <div class="analysis-tabs">
+                            <button class="tab-btn active" data-tab="keywords">Keywords</button>
+                            <button class="tab-btn" data-tab="suggestions">Suggestions</button>
+                            <button class="tab-btn" data-tab="questions">Related Questions</button>
+                        </div>
+
+                        <div class="tab-content active" id="keywordsTab">
+                            <div class="keywords-section">
+                                <h3>Extracted Keywords</h3>
+                                <div class="keywords-cloud" id="keywordsCloud">
+                                    <!-- Keywords will be populated -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="suggestionsTab">
+                            <div class="suggestions-section">
+                                <h3>Interview Preparation Suggestions</h3>
+                                <div class="suggestions-list" id="suggestionsList">
+                                    <!-- Suggestions will be populated -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="relatedQuestionsTab">
+                            <div class="related-questions-section">
+                                <h3>Questions Based on Your Resume</h3>
+                                <div class="related-questions-list" id="relatedQuestionsList">
+                                    <!-- Related questions will be populated -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Section -->
+            <section id="analyticsSection" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-bar"></i> Performance Analytics</h2>
+                    <p>Track your progress and identify areas for improvement</p>
+                </div>
+
+                <div class="analytics-grid">
+                    <div class="chart-card">
+                        <h3>Practice Session Trends</h3>
+                        <canvas id="sessionChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Category Performance</h3>
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Response Time Analysis</h3>
+                        <canvas id="timeChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Improvement Over Time</h3>
+                        <canvas id="improvementChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Question Modal -->
+    <div id="questionModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Custom Question</h2>
+                <button id="closeQuestionModal" class="btn btn-icon">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-content">
+                <form id="questionForm">
+                    <div class="form-group">
+                        <label for="questionText">Question</label>
+                        <textarea id="questionText" class="form-input" rows="3" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="questionCategory">Category</label>
+                            <select id="questionCategory" class="form-input" required>
+                                <option value="behavioral">Behavioral</option>
+                                <option value="technical">Technical</option>
+                                <option value="situational">Situational</option>
+                                <option value="leadership">Leadership</option>
+                                <option value="general">General</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="questionDifficulty">Difficulty</label>
+                            <select id="questionDifficulty" class="form-input" required>
+                                <option value="beginner">Beginner</option>
+                                <option value="intermediate">Intermediate</option>
+                                <option value="advanced">Advanced</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="questionTipsInput">Tips (one per line)</label>
+                        <textarea id="questionTipsInput" class="form-input" rows="3" placeholder="Enter tips for answering this question, one per line"></textarea>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" id="cancelQuestion" class="btn btn-outline">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Question</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="int.js"></script>
+</body>
+</html>
